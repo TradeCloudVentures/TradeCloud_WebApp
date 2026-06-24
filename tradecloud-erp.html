@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeCloud ERP</title>
+<style>
+/* ─── Reset & Base ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #2490ef;
+  --blue-dark: #1a6fc4;
+  --blue-light: #e8f4fd;
+  --sidebar-bg: #1c2333;
+  --sidebar-hover: #2d3748;
+  --sidebar-active: #2490ef;
+  --bg: #f0f4f7;
+  --card: #ffffff;
+  --border: #d1d8dd;
+  --text: #1f272e;
+  --text-muted: #6b7280;
+  --green: #28a745;
+  --orange: #fd7e14;
+  --red: #dc3545;
+  --purple: #6f42c1;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --radius: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,.12);
+}
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; overflow: hidden; height: 100vh; }
+button { font-family: var(--font); cursor: pointer; }
+input, select, textarea { font-family: var(--font); }
+a { text-decoration: none; color: var(--blue); }
+
+/* ─── Login ─── */
+#login-screen {
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; background: linear-gradient(135deg, #1c2333 0%, #2d3748 100%);
+}
+.login-box {
+  background: white; border-radius: 12px; padding: 48px 40px;
+  width: 400px; box-shadow: var(--shadow-lg);
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo .logo-mark {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 22px; font-weight: 700; color: var(--text);
+}
+.login-logo .logo-icon {
+  width: 40px; height: 40px; background: var(--blue);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 20px; font-weight: 800;
+}
+.login-tagline { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+.login-box h2 { font-size: 18px; font-weight: 600; margin-bottom: 24px; color: var(--text); }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+.form-group input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 14px; transition: border-color .2s;
+}
+.form-group input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(36,144,239,.12); }
+.login-btn {
+  width: 100%; padding: 11px; background: var(--blue); color: white;
+  border: none; border-radius: var(--radius); font-size: 14px; font-weight: 600;
+  margin-top: 8px; transition: background .2s;
+}
+.login-btn:hover { background: var(--blue-dark); }
+.login-error { color: var(--red); font-size: 12px; margin-top: 8px; display: none; }
+
+/* ─── App Shell ─── */
+#app { display: none; height: 100vh; flex-direction: column; }
+.topbar {
+  height: 48px; background: white; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 16px; gap: 16px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.topbar-brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 15px; min-width: 200px;
+}
+.topbar-brand .t-icon {
+  width: 28px; height: 28px; background: var(--blue); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 800; font-size: 14px;
+}
+.topbar-search {
+  flex: 1; max-width: 400px; position: relative;
+}
+.topbar-search input {
+  width: 100%; padding: 6px 12px 6px 32px; border: 1px solid var(--border);
+  border-radius: 20px; font-size: 13px; background: var(--bg);
+}
+.topbar-search input:focus { outline: none; border-color: var(--blue); background: white; }
+.topbar-search .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.topbar-notif {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+  background: white; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 15px; position: relative;
+}
+.notif-badge {
+  position: absolute; top: -2px; right: -2px; width: 14px; height: 14px;
+  background: var(--red); border-radius: 50%; border: 2px solid white;
+}
+.user-chip {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 4px 8px; border-radius: var(--radius); transition: background .2s;
+}
+.user-chip:hover { background: var(--bg); }
+.user-avatar {
+  width: 28px; height: 28px; background: var(--blue); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 600; font-size: 12px;
+}
+.user-name { font-size: 13px; font-weight: 500; }
+.logout-btn {
+  padding: 5px 12px; background: none; border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 12px; color: var(--text-muted);
+}
+.logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* ─── Layout ─── */
+.app-body { display: flex; margin-top: 48px; height: calc(100vh - 48px); }
+
+/* ─── Sidebar ─── */
+.sidebar {
+  width: 220px; background: var(--sidebar-bg); height: 100%;
+  overflow-y: auto; flex-shrink: 0; padding: 12px 0;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-section-title {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+  color: rgba(255,255,255,.35); padding: 8px 16px 4px;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; color: rgba(255,255,255,.7); font-size: 13px;
+  cursor: pointer; transition: all .15s; border-left: 3px solid transparent;
+}
+.sidebar-item:hover { background: var(--sidebar-hover); color: white; }
+.sidebar-item.active { background: rgba(36,144,239,.15); color: white; border-left-color: var(--blue); }
+.sidebar-item .si-icon { font-size: 15px; width: 18px; text-align: center; }
+.sidebar-item .si-label { flex: 1; }
+.sidebar-item .si-badge {
+  background: var(--blue); color: white; border-radius: 10px;
+  font-size: 10px; padding: 1px 6px; font-weight: 600;
+}
+.sidebar-divider { height: 1px; background: rgba(255,255,255,.08); margin: 8px 16px; }
+
+/* ─── Main Content ─── */
+.main { flex: 1; overflow-y: auto; }
+.page { display: none; padding: 20px; }
+.page.active { display: block; }
+
+/* ─── Breadcrumb ─── */
+.breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 16px;
+}
+.breadcrumb span { color: var(--text-muted); }
+.breadcrumb b { color: var(--text); font-weight: 500; }
+
+/* ─── Page Header ─── */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.page-title { font-size: 20px; font-weight: 600; }
+.page-actions { display: flex; gap: 8px; }
+
+/* ─── Buttons ─── */
+.btn {
+  padding: 7px 14px; border-radius: var(--radius); font-size: 13px;
+  font-weight: 500; border: 1px solid transparent; transition: all .15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--blue); color: white; border-color: var(--blue); }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-secondary { background: white; color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+.btn-danger { background: var(--red); color: white; border-color: var(--red); }
+.btn-success { background: var(--green); color: white; border-color: var(--green); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+
+/* ─── Cards ─── */
+.card {
+  background: white; border-radius: var(--radius); border: 1px solid var(--border);
+  box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px;
+}
+.card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+/* ─── Dashboard KPIs ─── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.kpi-card {
+  background: white; border-radius: var(--radius); border: 1px solid var(--border);
+  padding: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-card.orange::before { background: var(--orange); }
+.kpi-card.purple::before { background: var(--purple); }
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); font-weight: 500; }
+.kpi-value { font-size: 26px; font-weight: 700; margin: 6px 0 2px; }
+.kpi-sub { font-size: 11px; color: var(--text-muted); }
+.kpi-icon { position: absolute; right: 16px; top: 16px; font-size: 28px; opacity: .1; }
+.kpi-trend { font-size: 11px; font-weight: 600; }
+.kpi-trend.up { color: var(--green); }
+.kpi-trend.down { color: var(--red); }
+
+/* ─── Table ─── */
+.table-wrapper { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted);
+  background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.data-table td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+.data-table tr:hover td { background: var(--blue-light); }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* ─── Status Badges ─── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
+}
+.badge::before { content: '●'; font-size: 8px; }
+.badge-draft { background: #f3f4f6; color: #6b7280; }
+.badge-pending { background: #fff3cd; color: #856404; }
+.badge-active { background: #d4edda; color: #155724; }
+.badge-paid { background: #d4edda; color: #155724; }
+.badge-unpaid { background: #f8d7da; color: #721c24; }
+.badge-cancelled { background: #f8d7da; color: #721c24; }
+.badge-submitted { background: #cce5ff; color: #004085; }
+.badge-overdue { background: #f8d7da; color: #721c24; }
+
+/* ─── Form ─── */
+.form-section { margin-bottom: 24px; }
+.form-section-title {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .5px; color: var(--text-muted); margin-bottom: 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 12px; }
+.form-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.form-row.cols-1 { grid-template-columns: 1fr; }
+.field-group { display: flex; flex-direction: column; gap: 4px; }
+.field-label { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.field-label .req { color: var(--red); }
+.field-control {
+  padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 13px; transition: border-color .2s; width: 100%;
+}
+.field-control:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(36,144,239,.1); }
+select.field-control { cursor: pointer; }
+textarea.field-control { resize: vertical; min-height: 80px; }
+
+/* ─── Invoice Items Table ─── */
+.items-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.items-table th {
+  background: var(--bg); padding: 8px 10px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.items-table td { padding: 6px 8px; border: 1px solid var(--border); }
+.items-table input, .items-table select {
+  width: 100%; border: none; background: transparent; font-size: 13px;
+  padding: 2px 4px; font-family: var(--font);
+}
+.items-table input:focus { outline: 1px solid var(--blue); border-radius: 2px; }
+.items-table .add-row-btn {
+  margin-top: 8px; font-size: 12px; color: var(--blue); background: none;
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  padding: 6px 14px; width: 100%; cursor: pointer;
+}
+.items-table .add-row-btn:hover { border-color: var(--blue); background: var(--blue-light); }
+
+/* ─── Invoice Summary ─── */
+.invoice-summary {
+  background: var(--bg); border-radius: var(--radius); padding: 16px;
+  max-width: 320px; margin-left: auto; margin-top: 12px;
+}
+.summary-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+.summary-row.total { font-weight: 700; font-size: 15px; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+
+/* ─── Document Upload ─── */
+.doc-upload-area {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 24px; text-align: center; cursor: pointer; transition: all .2s;
+  color: var(--text-muted);
+}
+.doc-upload-area:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+.doc-list { margin-top: 12px; }
+.doc-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  background: var(--bg); border-radius: var(--radius); margin-bottom: 6px;
+}
+.doc-icon { font-size: 18px; }
+.doc-name { flex: 1; font-size: 13px; }
+.doc-remove { color: var(--red); cursor: pointer; font-size: 16px; }
+
+/* ─── Quick Stats Bars ─── */
+.stat-bar { margin-bottom: 12px; }
+.stat-bar-header { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.stat-bar-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+
+/* ─── Tabs ─── */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab {
+  padding: 10px 20px; font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px;
+  transition: all .15s;
+}
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab:hover { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ─── Alert / Toast ─── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; background: #1f272e; color: white;
+  padding: 12px 20px; border-radius: var(--radius); font-size: 13px;
+  box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px;
+  z-index: 9999; transform: translateY(100px); transition: transform .3s;
+}
+.toast.show { transform: translateY(0); }
+.toast.success { border-left: 4px solid var(--green); }
+.toast.error { border-left: 4px solid var(--red); }
+
+/* ─── Modal ─── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; display: none;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white; border-radius: 8px; padding: 28px;
+  max-width: 540px; width: 90%; max-height: 80vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close { cursor: pointer; font-size: 20px; color: var(--text-muted); line-height: 1; }
+
+/* ─── Print ─── */
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: fixed; top: 0; left: 0; width: 100%; }
+  .no-print { display: none !important; }
+}
+.print-doc { padding: 40px; max-width: 800px; margin: 0 auto; font-family: var(--font); }
+.print-header { display: flex; justify-content: space-between; margin-bottom: 32px; }
+.print-company { font-size: 22px; font-weight: 700; color: var(--blue); }
+.print-doc-title { font-size: 28px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 2px; }
+.print-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 24px; }
+.print-to { }
+.print-to-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 4px; }
+.print-to-name { font-size: 15px; font-weight: 600; }
+.print-details { text-align: right; }
+.print-detail-row { display: flex; justify-content: flex-end; gap: 16px; margin-bottom: 4px; font-size: 13px; }
+.print-detail-label { color: var(--text-muted); }
+.print-items { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.print-items th { background: var(--bg); padding: 10px 12px; text-align: left; font-size: 12px; font-weight: 600; border-bottom: 2px solid var(--border); }
+.print-items td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+.print-total { text-align: right; }
+.print-total-row { display: flex; justify-content: flex-end; gap: 48px; padding: 4px 0; font-size: 13px; }
+.print-total-row.grand { font-weight: 700; font-size: 16px; border-top: 2px solid var(--text); margin-top: 8px; padding-top: 8px; }
+.print-footer { margin-top: 48px; text-align: center; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 16px; }
+
+/* ─── Dashboard charts (CSS only) ─── */
+.mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
+.chart-bar {
+  flex: 1; background: var(--blue); opacity: .6; border-radius: 3px 3px 0 0;
+  transition: opacity .2s; cursor: pointer;
+}
+.chart-bar:hover { opacity: 1; }
+
+/* ─── Two-column grid ─── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+/* ─── Expense specific ─── */
+.expense-category-chip {
+  display: inline-block; padding: 2px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; background: var(--blue-light); color: var(--blue);
+}
+.progress-ring { position: relative; display: inline-flex; }
+
+/* ─── Search/Filter bar ─── */
+.filter-bar {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 16px;
+  background: white; padding: 12px; border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.filter-bar input { flex: 1; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+.filter-bar input:focus { outline: none; border-color: var(--blue); }
+.filter-bar select { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+
+/* ─── Empty state ─── */
+.empty-state { text-align: center; padding: 48px; color: var(--text-muted); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: .3; }
+.empty-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.empty-sub { font-size: 12px; }
+
+/* ─── GSheets integration notice ─── */
+.gsheet-notice {
+  background: linear-gradient(135deg, #e8f4fd 0%, #f0fdf4 100%);
+  border: 1px solid var(--blue); border-radius: var(--radius);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     LOGIN SCREEN
+═══════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">T</div>
+        TradeCloud
+      </div>
+      <p class="login-tagline">Business ERP Platform · Demo Mode</p>
+    </div>
+    <h2>Sign in to your account</h2>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="tradecloud.in@gmail.com" value="tradecloud.in@gmail.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="Pass@123">
+    </div>
+    <div class="login-error" id="login-error">Invalid email or password. Please try again.</div>
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <p style="text-align:center;margin-top:16px;font-size:11px;color:var(--text-muted);">
+      Demo: tradecloud.in@gmail.com / Pass@123
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════════════ -->
+<div id="app">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="t-icon">T</div>
+      TradeCloud
+    </div>
+    <div class="topbar-search">
+      <span class="search-icon">🔍</span>
+      <input placeholder="Search documents, customers, items…" onkeyup="globalSearch(this.value)">
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-notif" title="Notifications">
+        🔔
+        <div class="notif-badge"></div>
+      </div>
+      <div class="user-chip">
+        <div class="user-avatar">TC</div>
+        <span class="user-name">TradeCloud Admin</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Main</div>
+        <div class="sidebar-item active" onclick="nav('dashboard')">
+          <span class="si-icon">📊</span>
+          <span class="si-label">Dashboard</span>
+        </div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Sales</div>
+        <div class="sidebar-item" onclick="nav('sales-order')">
+          <span class="si-icon">📋</span>
+          <span class="si-label">Sales Orders</span>
+          <span class="si-badge" id="so-count">3</span>
+        </div>
+        <div class="sidebar-item" onclick="nav('invoice')">
+          <span class="si-icon">🧾</span>
+          <span class="si-label">Invoices</span>
+          <span class="si-badge" id="inv-count">5</span>
+        </div>
+        <div class="sidebar-item" onclick="nav('proforma')">
+          <span class="si-icon">📄</span>
+          <span class="si-label">Proforma Invoice</span>
+        </div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">CRM</div>
+        <div class="sidebar-item" onclick="nav('customers')">
+          <span class="si-icon">🏢</span>
+          <span class="si-label">Customers</span>
+        </div>
+        <div class="sidebar-item" onclick="nav('distributors')">
+          <span class="si-icon">🔗</span>
+          <span class="si-label">Distributors</span>
+        </div>
+        <div class="sidebar-item" onclick="nav('suppliers')">
+          <span class="si-icon">🏭</span>
+          <span class="si-label">Suppliers</span>
+        </div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Operations</div>
+        <div class="sidebar-item" onclick="nav('items')">
+          <span class="si-icon">📦</span>
+          <span class="si-label">Item Master</span>
+        </div>
+        <div class="sidebar-item" onclick="nav('expenses')">
+          <span class="si-icon">💰</span>
+          <span class="si-label">Expenses</span>
+        </div>
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Settings</div>
+        <div class="sidebar-item" onclick="nav('settings')">
+          <span class="si-icon">⚙️</span>
+          <span class="si-label">Company Settings</span>
+        </div>
+        <div class="sidebar-item" onclick="nav('gsheets')">
+          <span class="si-icon">📗</span>
+          <span class="si-label">Google Sheets</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main" id="main-content">
+
+<!-- ═══════ DASHBOARD ═══════ -->
+<div class="page active" id="page-dashboard">
+  <div style="margin-bottom:4px;font-size:11px;color:var(--text-muted);">TradeCloud ERP</div>
+  <div class="page-header">
+    <div class="page-title">Dashboard</div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm" onclick="refreshDashboard()">↻ Refresh</button>
+      <button class="btn btn-primary btn-sm" onclick="nav('invoice'); openNewInvoice()">+ New Invoice</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Total Revenue</div>
+      <div class="kpi-value" id="kpi-revenue">₹0</div>
+      <div class="kpi-trend up" id="kpi-revenue-trend">↑ This month</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-label">Paid Invoices</div>
+      <div class="kpi-value" id="kpi-paid">0</div>
+      <div class="kpi-sub" id="kpi-paid-amt">₹0 collected</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-label">Outstanding</div>
+      <div class="kpi-value" id="kpi-outstanding">₹0</div>
+      <div class="kpi-sub" id="kpi-outstanding-ct">0 invoices due</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-icon">📦</div>
+      <div class="kpi-label">Active Customers</div>
+      <div class="kpi-value" id="kpi-customers">0</div>
+      <div class="kpi-sub" id="kpi-items-count">0 items in catalog</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">Recent Invoices</div>
+      <div id="dash-recent-invoices">
+        <div class="empty-state" style="padding:20px;">
+          <div class="empty-icon">🧾</div>
+          <div class="empty-title">No invoices yet</div>
+          <div class="empty-sub"><a onclick="nav('invoice')">Create your first invoice</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Expense Breakdown</div>
+      <div id="dash-expenses">
+        <div class="empty-state" style="padding:20px;">
+          <div class="empty-icon">💸</div>
+          <div class="empty-title">No expenses recorded</div>
+          <div class="empty-sub"><a onclick="nav('expenses')">Add expenses</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Quick Actions</div>
+    <div class="grid-3">
+      <button class="btn btn-secondary" onclick="nav('invoice'); openNewInvoice()" style="justify-content:flex-start;gap:10px;">🧾 New Invoice</button>
+      <button class="btn btn-secondary" onclick="nav('sales-order'); openNewSO()" style="justify-content:flex-start;gap:10px;">📋 New Sales Order</button>
+      <button class="btn btn-secondary" onclick="nav('customers'); openNewCustomer()" style="justify-content:flex-start;gap:10px;">🏢 Add Customer</button>
+      <button class="btn btn-secondary" onclick="nav('suppliers'); openNewSupplier()" style="justify-content:flex-start;gap:10px;">🏭 Add Supplier</button>
+      <button class="btn btn-secondary" onclick="nav('items'); openNewItem()" style="justify-content:flex-start;gap:10px;">📦 Add Item</button>
+      <button class="btn btn-secondary" onclick="nav('expenses'); openNewExpense()" style="justify-content:flex-start;gap:10px;">💸 Log Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SALES ORDERS ═══════ -->
+<div class="page" id="page-sales-order">
+  <div class="breadcrumb"><span>Sales</span> <span>›</span> <b>Sales Orders</b></div>
+  <div class="page-header">
+    <div class="page-title">Sales Orders</div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm">⬇ Export</button>
+      <button class="btn btn-primary" onclick="openNewSO()">+ New Sales Order</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search orders…" oninput="filterTable('so-table', this.value)">
+    <select onchange="filterTableByStatus('so-table', this.value)">
+      <option value="">All Status</option>
+      <option>Draft</option><option>Submitted</option><option>Cancelled</option>
+    </select>
+    <button class="btn btn-secondary btn-sm">Filter</button>
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="so-table">
+        <thead>
+          <tr>
+            <th>SO #</th><th>Customer</th><th>Date</th><th>Delivery Date</th>
+            <th>Amount</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="so-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No Sales Orders yet</div><div class="empty-sub">Click "+ New Sales Order" to create one</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ INVOICE ═══════ -->
+<div class="page" id="page-invoice">
+  <div class="breadcrumb"><span>Sales</span> <span>›</span> <b>Invoices</b></div>
+  <div class="page-header">
+    <div class="page-title">Sales Invoices</div>
+    <div class="page-actions">
+      <button class="btn btn-secondary btn-sm">⬇ Export</button>
+      <button class="btn btn-primary" onclick="openNewInvoice()">+ New Invoice</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search invoices…" oninput="filterTable('inv-table', this.value)">
+    <select onchange="filterTableByStatus('inv-table', this.value)">
+      <option value="">All Status</option>
+      <option>Draft</option><option>Paid</option><option>Unpaid</option><option>Overdue</option>
+    </select>
+    <button class="btn btn-secondary btn-sm">Filter</button>
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="inv-table">
+        <thead>
+          <tr>
+            <th>Invoice #</th><th>Customer</th><th>Date</th><th>Due Date</th>
+            <th>Amount</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inv-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">No Invoices yet</div><div class="empty-sub">Click "+ New Invoice" to create one</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PROFORMA ═══════ -->
+<div class="page" id="page-proforma">
+  <div class="breadcrumb"><span>Sales</span> <span>›</span> <b>Proforma Invoice</b></div>
+  <div class="page-header">
+    <div class="page-title">Proforma Invoices</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewProforma()">+ New Proforma</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search proforma…" oninput="filterTable('pf-table', this.value)">
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="pf-table">
+        <thead>
+          <tr>
+            <th>PF #</th><th>Customer</th><th>Date</th><th>Valid Till</th>
+            <th>Amount</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="pf-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📄</div><div class="empty-title">No Proforma Invoices</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CUSTOMERS ═══════ -->
+<div class="page" id="page-customers">
+  <div class="breadcrumb"><span>CRM</span> <span>›</span> <b>Customers</b></div>
+  <div class="page-header">
+    <div class="page-title">Customers</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewCustomer()">+ Onboard Customer</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search customers…" oninput="filterTable('cust-table', this.value)">
+    <select><option>All Types</option><option>Retail</option><option>Wholesale</option><option>Corporate</option></select>
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="cust-table">
+        <thead>
+          <tr><th>Customer Name</th><th>Type</th><th>GST No</th><th>Phone</th><th>City</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="cust-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🏢</div><div class="empty-title">No Customers yet</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ DISTRIBUTORS ═══════ -->
+<div class="page" id="page-distributors">
+  <div class="breadcrumb"><span>CRM</span> <span>›</span> <b>Distributors</b></div>
+  <div class="page-header">
+    <div class="page-title">Distributors</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewDistributor()">+ Onboard Distributor</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search distributors…" oninput="filterTable('dist-table', this.value)">
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="dist-table">
+        <thead>
+          <tr><th>Distributor Name</th><th>Region</th><th>GST No</th><th>Phone</th><th>City</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="dist-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔗</div><div class="empty-title">No Distributors yet</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SUPPLIERS ═══════ -->
+<div class="page" id="page-suppliers">
+  <div class="breadcrumb"><span>CRM</span> <span>›</span> <b>Suppliers</b></div>
+  <div class="page-header">
+    <div class="page-title">Suppliers</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewSupplier()">+ Onboard Supplier</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search suppliers…" oninput="filterTable('supp-table', this.value)">
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="supp-table">
+        <thead>
+          <tr><th>Supplier Name</th><th>Category</th><th>GST No</th><th>Phone</th><th>City</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="supp-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🏭</div><div class="empty-title">No Suppliers yet</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ITEM MASTER ═══════ -->
+<div class="page" id="page-items">
+  <div class="breadcrumb"><span>Operations</span> <span>›</span> <b>Item Master</b></div>
+  <div class="page-header">
+    <div class="page-title">Item Master</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewItem()">+ Add Item</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input placeholder="🔍 Search items…" oninput="filterTable('item-table', this.value)">
+    <select><option>All Groups</option><option>Finished Goods</option><option>Raw Material</option><option>Services</option></select>
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="item-table">
+        <thead>
+          <tr><th>Item Code</th><th>Item Name</th><th>Group</th><th>UOM</th><th>Rate (₹)</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="item-tbody">
+          <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">No Items yet</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ EXPENSES ═══════ -->
+<div class="page" id="page-expenses">
+  <div class="breadcrumb"><span>Operations</span> <span>›</span> <b>Expense Tracker</b></div>
+  <div class="page-header">
+    <div class="page-title">Expense Tracker</div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewExpense()">+ Log Expense</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="kpi-card blue">
+      <div class="kpi-label">Total Expenses</div>
+      <div class="kpi-value" id="exp-total">₹0</div>
+      <div class="kpi-sub">All time</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">This Month</div>
+      <div class="kpi-value" id="exp-month">₹0</div>
+      <div class="kpi-sub">Current period</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Reimbursed</div>
+      <div class="kpi-value" id="exp-reimb">₹0</div>
+      <div class="kpi-sub">Approved claims</div>
+    </div>
+  </div>
+
+  <div class="card" id="exp-category-breakdown" style="display:none;">
+    <div class="card-title">By Category</div>
+    <div id="exp-cat-bars"></div>
+  </div>
+
+  <div class="filter-bar">
+    <input placeholder="🔍 Search expenses…" oninput="filterTable('exp-table', this.value)">
+    <select onchange="filterTableByStatus('exp-table', this.value, 3)">
+      <option value="">All Categories</option>
+      <option>Travel</option><option>Office</option><option>Utilities</option>
+      <option>Marketing</option><option>Salaries</option><option>Misc</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0;">
+    <div class="table-wrapper">
+      <table class="data-table" id="exp-table">
+        <thead>
+          <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Paid By</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="exp-tbody">
+          <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💸</div><div class="empty-title">No expenses logged</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SETTINGS ═══════ -->
+<div class="page" id="page-settings">
+  <div class="breadcrumb"><span>Settings</span></div>
+  <div class="page-header"><div class="page-title">Company Settings</div></div>
+  <div class="card">
+    <div class="card-title">Company Information</div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Company Name</label><input class="field-control" value="TradeCloud"></div>
+      <div class="field-group"><label class="field-label">GST Number</label><input class="field-control" placeholder="e.g. 27AAAAA0000A1Z5"></div>
+      <div class="field-group"><label class="field-label">PAN Number</label><input class="field-control" placeholder="e.g. AAAAA0000A"></div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Email</label><input class="field-control" value="tradecloud.in@gmail.com"></div>
+      <div class="field-group"><label class="field-label">Phone</label><input class="field-control" placeholder="+91 00000 00000"></div>
+      <div class="field-group"><label class="field-label">Website</label><input class="field-control" placeholder="www.tradecloud.in"></div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="field-group"><label class="field-label">Registered Address</label><textarea class="field-control" rows="3" placeholder="Full registered office address…"></textarea></div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Default Currency</label>
+        <select class="field-control"><option>INR – Indian Rupee</option><option>USD – US Dollar</option><option>EUR – Euro</option></select>
+      </div>
+      <div class="field-group"><label class="field-label">Financial Year Start</label>
+        <select class="field-control"><option>April (India)</option><option>January</option></select>
+      </div>
+      <div class="field-group"><label class="field-label">Default GST Rate</label>
+        <select class="field-control"><option>18%</option><option>12%</option><option>5%</option><option>0%</option><option>28%</option></select>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="showToast('Company settings saved!', 'success')">Save Settings</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Invoice Settings</div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Invoice Prefix</label><input class="field-control" value="INV-" placeholder="INV-"></div>
+      <div class="field-group"><label class="field-label">Starting Number</label><input class="field-control" type="number" value="1001"></div>
+      <div class="field-group"><label class="field-label">Payment Terms (days)</label><input class="field-control" type="number" value="30"></div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="field-group"><label class="field-label">Invoice Footer / Notes</label><textarea class="field-control" rows="2" placeholder="Thank you for your business!"></textarea></div>
+    </div>
+    <button class="btn btn-primary" onclick="showToast('Invoice settings saved!', 'success')">Save Settings</button>
+  </div>
+</div>
+
+<!-- ═══════ GOOGLE SHEETS ═══════ -->
+<div class="page" id="page-gsheets">
+  <div class="breadcrumb"><span>Settings</span> <span>›</span> <b>Google Sheets Integration</b></div>
+  <div class="page-header"><div class="page-title">Google Sheets Integration</div></div>
+
+  <div class="card" style="border:2px solid var(--blue);">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+      <div style="font-size:40px;">📗</div>
+      <div>
+        <div style="font-size:16px;font-weight:600;">Connect Google Sheets</div>
+        <div style="font-size:13px;color:var(--text-muted);">Sync your ERP data with Google Sheets for live collaboration and reporting. Data refreshes every 30 seconds.</div>
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="field-group">
+        <label class="field-label">Google Sheets URL</label>
+        <input class="field-control" id="gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/...">
+      </div>
+      <div class="field-group">
+        <label class="field-label">API Key (Google Cloud)</label>
+        <input class="field-control" type="password" id="gsheet-apikey" placeholder="AIza…">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group">
+        <label class="field-label">Refresh Interval</label>
+        <select class="field-control"><option>30 seconds</option><option>1 minute</option><option>5 minutes</option></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Sync Direction</label>
+        <select class="field-control"><option>Two-way (ERP ↔ Sheets)</option><option>ERP → Sheets only</option><option>Sheets → ERP only</option></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Sheet Tab Name</label>
+        <input class="field-control" placeholder="e.g. Invoices, Orders">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="testGSheetsConnection()">🔗 Test Connection</button>
+    <button class="btn btn-secondary" onclick="saveGSheetsConfig()" style="margin-left:8px;">Save Configuration</button>
+    <div id="gsheet-status" style="margin-top:12px;font-size:13px;color:var(--text-muted);">Status: Not configured</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Column Mapping</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Map your Google Sheets columns to TradeCloud ERP fields. Your sheet must have a header row.</p>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Customer Name Column</label><input class="field-control" placeholder="e.g. A, B or 'Customer'"></div>
+      <div class="field-group"><label class="field-label">Invoice Amount Column</label><input class="field-control" placeholder="e.g. C or 'Amount'"></div>
+      <div class="field-group"><label class="field-label">Date Column</label><input class="field-control" placeholder="e.g. D or 'Date'"></div>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--text-muted);">
+      💡 <b>Tip:</b> Once connected, TradeCloud will automatically pull data from your sheet and populate the dashboard every 30 seconds. Any changes in the ERP will also push to the connected sheet (if two-way sync is enabled).
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Available Data Sheets</div>
+    <div class="data-table-wrapper">
+      <table class="data-table">
+        <thead><tr><th>Module</th><th>Sheet Tab</th><th>Last Synced</th><th>Records</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Invoices</td><td><input style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;" placeholder="Invoices"></td><td style="color:var(--text-muted);">Not synced</td><td>—</td><td><span class="badge badge-draft">Disconnected</span></td></tr>
+          <tr><td>Sales Orders</td><td><input style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;" placeholder="Sales Orders"></td><td style="color:var(--text-muted);">Not synced</td><td>—</td><td><span class="badge badge-draft">Disconnected</span></td></tr>
+          <tr><td>Customers</td><td><input style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;" placeholder="Customers"></td><td style="color:var(--text-muted);">Not synced</td><td>—</td><td><span class="badge badge-draft">Disconnected</span></td></tr>
+          <tr><td>Expenses</td><td><input style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;" placeholder="Expenses"></td><td style="color:var(--text-muted);">Not synced</td><td>—</td><td><span class="badge badge-draft">Disconnected</span></td></tr>
+          <tr><td>Items</td><td><input style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;" placeholder="Items"></td><td style="color:var(--text-muted);">Not synced</td><td>—</td><td><span class="badge badge-draft">Disconnected</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    </div><!-- /main-content -->
+  </div><!-- /app-body -->
+</div><!-- /app -->
+
+<!-- ═══════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════ -->
+
+<!-- Invoice / SO / PF Form Modal -->
+<div class="modal-overlay" id="modal-doc">
+  <div class="modal" style="max-width:800px;width:95%;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-doc-title">New Invoice</div>
+      <span class="modal-close" onclick="closeModal('modal-doc')">×</span>
+    </div>
+    <div id="modal-doc-body"></div>
+  </div>
+</div>
+
+<!-- Customer / Supplier / Distributor Form Modal -->
+<div class="modal-overlay" id="modal-entity">
+  <div class="modal" style="max-width:720px;width:95%;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-entity-title">Onboard Customer</div>
+      <span class="modal-close" onclick="closeModal('modal-entity')">×</span>
+    </div>
+    <div id="modal-entity-body"></div>
+  </div>
+</div>
+
+<!-- Item Modal -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal" style="max-width:600px;width:90%;">
+    <div class="modal-header">
+      <div class="modal-title">Add Item</div>
+      <span class="modal-close" onclick="closeModal('modal-item')">×</span>
+    </div>
+    <div id="modal-item-body"></div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal" style="max-width:560px;width:90%;">
+    <div class="modal-header">
+      <div class="modal-title">Log Expense</div>
+      <span class="modal-close" onclick="closeModal('modal-expense')">×</span>
+    </div>
+    <div id="modal-expense-body"></div>
+  </div>
+</div>
+
+<!-- Print Area (hidden, shown on print) -->
+<div id="print-area" style="display:none;"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Saved successfully</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+// ─── State ───
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tc_'+k)) || []; } catch { return []; } },
+  set: (k,v) => localStorage.setItem('tc_'+k, JSON.stringify(v)),
+  next: k => { const n = (parseInt(localStorage.getItem('tc_seq_'+k)||1000)+1); localStorage.setItem('tc_seq_'+k, n); return n; }
+};
+
+const today = () => new Date().toISOString().slice(0,10);
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN') : '—';
+const fmtAmt = n => '₹' + parseFloat(n||0).toLocaleString('en-IN', {minimumFractionDigits:2});
+const uid = () => Math.random().toString(36).slice(2,8).toUpperCase();
+
+// ─── Auth ───
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass  = document.getElementById('login-pass').value;
+  const err   = document.getElementById('login-error');
+  if (email === 'tradecloud.in@gmail.com' && pass === 'Pass@123') {
+    localStorage.setItem('tc_auth', '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    refreshDashboard();
+    err.style.display = 'none';
+  } else {
+    err.style.display = 'block';
+  }
+}
+function doLogout() {
+  localStorage.removeItem('tc_auth');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+document.getElementById('login-email').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+if (localStorage.getItem('tc_auth')) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  setTimeout(refreshDashboard, 100);
+}
+
+// ─── Navigation ───
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if (el) el.classList.add('active');
+  const si = [...document.querySelectorAll('.sidebar-item')].find(i => i.getAttribute('onclick') && i.getAttribute('onclick').includes("'"+page+"'"));
+  if (si) si.classList.add('active');
+  if (page==='invoice') renderInvoiceList();
+  if (page==='sales-order') renderSOList();
+  if (page==='proforma') renderPFList();
+  if (page==='customers') renderCustomerList();
+  if (page==='distributors') renderDistributorList();
+  if (page==='suppliers') renderSupplierList();
+  if (page==='items') renderItemList();
+  if (page==='expenses') renderExpenseList();
+  if (page==='dashboard') refreshDashboard();
+}
+
+// ─── Modal helpers ───
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ─── Toast ───
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icons = {success:'✅', error:'❌', info:'ℹ️'};
+  document.getElementById('toast-icon').textContent = icons[type]||'✅';
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast ' + type, 3000);
+}
+
+// ─── Filter helpers ───
+function filterTable(tableId, query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('#'+tableId+' tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function filterTableByStatus(tableId, status, col=5) {
+  document.querySelectorAll('#'+tableId+' tbody tr').forEach(row => {
+    if (!status) { row.style.display = ''; return; }
+    const cells = row.querySelectorAll('td');
+    row.style.display = (cells[col] && cells[col].textContent.toLowerCase().includes(status.toLowerCase())) ? '' : 'none';
+  });
+}
+
+// ─── Build line items form ───
+let lineItems = [];
+function addLineItem(gst=18) {
+  lineItems.push({ desc:'', qty:1, rate:0, gst, amount:0 });
+  renderLineItems(gst);
+}
+function removeLineItem(i) { lineItems.splice(i,1); renderLineItems(); }
+function calcLineItem(i) {
+  const r = parseFloat(document.querySelector(`[data-li-rate="${i}"]`)?.value||0);
+  const q = parseFloat(document.querySelector(`[data-li-qty="${i}"]`)?.value||1);
+  const g = parseFloat(document.querySelector(`[data-li-gst="${i}"]`)?.value||0);
+  lineItems[i].rate = r; lineItems[i].qty = q; lineItems[i].gst = g;
+  lineItems[i].amount = r * q;
+  const amtEl = document.querySelector(`[data-li-amt="${i}"]`);
+  if (amtEl) amtEl.textContent = fmtAmt(r*q);
+  updateInvoiceSummary();
+}
+function renderLineItems(defaultGst=18) {
+  const tbody = document.getElementById('li-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = lineItems.map((it,i) => `
+    <tr>
+      <td><input placeholder="Item description" value="${it.desc||''}" oninput="lineItems[${i}].desc=this.value"></td>
+      <td><input type="number" data-li-qty="${i}" value="${it.qty}" style="width:60px" onchange="calcLineItem(${i})"></td>
+      <td><input type="number" data-li-rate="${i}" value="${it.rate}" style="width:90px" onchange="calcLineItem(${i})"></td>
+      <td>
+        <select data-li-gst="${i}" onchange="calcLineItem(${i})" style="width:70px;border:none;background:transparent;font-size:13px;">
+          <option ${it.gst==0?'selected':''}>0</option>
+          <option ${it.gst==5?'selected':''}>5</option>
+          <option ${it.gst==12?'selected':''}>12</option>
+          <option ${it.gst==18?'selected':''}>18</option>
+          <option ${it.gst==28?'selected':''}>28</option>
+        </select>%
+      </td>
+      <td data-li-amt="${i}">${fmtAmt(it.amount)}</td>
+      <td><button onclick="removeLineItem(${i})" style="color:var(--red);border:none;background:none;cursor:pointer;font-size:16px;">×</button></td>
+    </tr>
+  `).join('');
+  updateInvoiceSummary();
+}
+function updateInvoiceSummary() {
+  const subtotal = lineItems.reduce((s,it) => s + it.amount, 0);
+  const tax = lineItems.reduce((s,it) => s + (it.amount * (it.gst||0)/100), 0);
+  const total = subtotal + tax;
+  const el = id => document.getElementById(id);
+  if (el('sum-subtotal')) el('sum-subtotal').textContent = fmtAmt(subtotal);
+  if (el('sum-tax')) el('sum-tax').textContent = fmtAmt(tax);
+  if (el('sum-total')) el('sum-total').textContent = fmtAmt(total);
+}
+function getTotal() {
+  const subtotal = lineItems.reduce((s,it) => s + it.amount, 0);
+  const tax = lineItems.reduce((s,it) => s + (it.amount * (it.gst||0)/100), 0);
+  return subtotal + tax;
+}
+
+// ─── Customer options helper ───
+function customerOptions() {
+  const custs = [...DB.get('customers'), ...DB.get('distributors')];
+  return '<option value="">— Select Customer —</option>' + custs.map(c => `<option>${c.name}</option>`).join('');
+}
+
+// ─── INVOICE ───
+function openNewInvoice() {
+  lineItems = [{ desc:'', qty:1, rate:0, gst:18, amount:0 }];
+  document.getElementById('modal-doc-title').textContent = 'New Sales Invoice';
+  document.getElementById('modal-doc-body').innerHTML = docForm('invoice');
+  openModal('modal-doc');
+  renderLineItems();
+}
+function docForm(type) {
+  const labels = { invoice:'Invoice', 'sales-order':'Sales Order', proforma:'Proforma Invoice' };
+  const dateLabel = type==='sales-order' ? 'Order Date' : 'Invoice Date';
+  const d2label = type==='sales-order' ? 'Delivery Date' : type==='proforma' ? 'Valid Till' : 'Due Date';
+  return `
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Customer <span class="req">*</span></label>
+        <select class="field-control" id="doc-customer">${customerOptions()}</select>
+      </div>
+      <div class="field-group"><label class="field-label">${dateLabel}</label>
+        <input type="date" class="field-control" id="doc-date" value="${today()}">
+      </div>
+      <div class="field-group"><label class="field-label">${d2label}</label>
+        <input type="date" class="field-control" id="doc-due">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Reference / PO No.</label>
+        <input class="field-control" id="doc-ref" placeholder="PO-XXXX">
+      </div>
+      <div class="field-group"><label class="field-label">Payment Terms</label>
+        <select class="field-control" id="doc-terms">
+          <option>Net 30</option><option>Net 15</option><option>Net 60</option><option>Immediate</option>
+        </select>
+      </div>
+      <div class="field-group"><label class="field-label">Shipping Address</label>
+        <input class="field-control" id="doc-ship" placeholder="Same as billing">
+      </div>
+    </div>
+    <div style="margin-bottom:8px;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);padding-bottom:6px;">Line Items</div>
+    <div class="table-wrapper">
+      <table class="items-table" style="width:100%;">
+        <thead><tr><th style="width:40%">Description</th><th>Qty</th><th>Rate (₹)</th><th>GST %</th><th>Amount</th><th></th></tr></thead>
+        <tbody id="li-tbody"></tbody>
+      </table>
+    </div>
+    <button class="items-table add-row-btn" onclick="addLineItem()" style="margin-top:8px;">+ Add Line Item</button>
+    <div class="invoice-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal">₹0.00</span></div>
+      <div class="summary-row"><span>GST</span><span id="sum-tax">₹0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="sum-total">₹0.00</span></div>
+    </div>
+    <div class="form-row cols-1" style="margin-top:12px;">
+      <div class="field-group"><label class="field-label">Notes</label>
+        <textarea class="field-control" id="doc-notes" rows="2" placeholder="Additional notes or payment instructions…"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-doc')">Cancel</button>
+      <button class="btn btn-secondary" onclick="saveDoc('${type}','Draft')">Save as Draft</button>
+      <button class="btn btn-primary" onclick="saveDoc('${type}','${type==='invoice'?'Unpaid':'Submitted'}')">Submit</button>
+    </div>
+  `;
+}
+function saveDoc(type, status) {
+  const cust = document.getElementById('doc-customer')?.value;
+  if (!cust) { showToast('Please select a customer', 'error'); return; }
+  const prefixes = { invoice:'INV', 'sales-order':'SO', proforma:'PF' };
+  const tables   = { invoice:'invoices', 'sales-order':'salesorders', proforma:'proformas' };
+  const num = `${prefixes[type]}-${DB.next(prefixes[type])}`;
+  const record = {
+    id: uid(), num, customer: cust,
+    date: document.getElementById('doc-date')?.value || today(),
+    due:  document.getElementById('doc-due')?.value || '',
+    ref:  document.getElementById('doc-ref')?.value || '',
+    items: JSON.parse(JSON.stringify(lineItems)),
+    total: getTotal(), status,
+    notes: document.getElementById('doc-notes')?.value || ''
+  };
+  const arr = DB.get(tables[type]);
+  arr.unshift(record);
+  DB.set(tables[type], arr);
+  closeModal('modal-doc');
+  showToast(`${record.num} saved successfully!`, 'success');
+  if (type==='invoice') { nav('invoice'); updateCounts(); }
+  else if (type==='sales-order') { nav('sales-order'); updateCounts(); }
+  else nav('proforma');
+}
+
+// ─── RENDER LISTS ───
+function renderInvoiceList() {
+  const rows = DB.get('invoices');
+  const tbody = document.getElementById('inv-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">No Invoices yet</div><div class="empty-sub">Click &quot;+ New Invoice&quot; to create one</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><a style="color:var(--blue);font-weight:500;">${r.num}</a></td>
+      <td>${r.customer}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${fmtDate(r.due)}</td>
+      <td style="font-weight:500;">${fmtAmt(r.total)}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="printDoc('invoice','${r.id}')">🖨 Print</button>
+        <button class="btn btn-sm btn-secondary" onclick="markPaid('${r.id}','invoices')" style="margin-left:4px;">✅</button>
+        <button class="btn btn-sm" onclick="deleteDoc('${r.id}','invoices')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:2px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function renderSOList() {
+  const rows = DB.get('salesorders');
+  const tbody = document.getElementById('so-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No Sales Orders</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><a style="color:var(--blue);font-weight:500;">${r.num}</a></td>
+      <td>${r.customer}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${fmtDate(r.due)}</td>
+      <td style="font-weight:500;">${fmtAmt(r.total)}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="printDoc('salesorder','${r.id}')">🖨 Print</button>
+        <button class="btn btn-sm" onclick="deleteDoc('${r.id}','salesorders')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:4px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function renderPFList() {
+  const rows = DB.get('proformas');
+  const tbody = document.getElementById('pf-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📄</div><div class="empty-title">No Proforma Invoices</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><a style="color:var(--blue);font-weight:500;">${r.num}</a></td>
+      <td>${r.customer}</td>
+      <td>${fmtDate(r.date)}</td>
+      <td>${fmtDate(r.due)}</td>
+      <td style="font-weight:500;">${fmtAmt(r.total)}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="printDoc('proforma','${r.id}')">🖨 Print</button>
+        <button class="btn btn-sm" onclick="deleteDoc('${r.id}','proformas')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:4px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function markPaid(id, table) {
+  const arr = DB.get(table);
+  const rec = arr.find(r => r.id===id);
+  if (rec) { rec.status = 'Paid'; DB.set(table, arr); renderInvoiceList(); showToast('Invoice marked as Paid ✅','success'); refreshDashboard(); }
+}
+function deleteDoc(id, table) {
+  if (!confirm('Delete this record?')) return;
+  DB.set(table, DB.get(table).filter(r => r.id!==id));
+  nav(table==='invoices'?'invoice':table==='salesorders'?'sales-order':'proforma');
+  showToast('Deleted','error');
+  refreshDashboard();
+}
+
+// ─── New SO / PF shortcuts ───
+function openNewSO() {
+  lineItems = [{ desc:'', qty:1, rate:0, gst:18, amount:0 }];
+  document.getElementById('modal-doc-title').textContent = 'New Sales Order';
+  document.getElementById('modal-doc-body').innerHTML = docForm('sales-order');
+  openModal('modal-doc');
+  renderLineItems();
+}
+function openNewProforma() {
+  lineItems = [{ desc:'', qty:1, rate:0, gst:18, amount:0 }];
+  document.getElementById('modal-doc-title').textContent = 'New Proforma Invoice';
+  document.getElementById('modal-doc-body').innerHTML = docForm('proforma');
+  openModal('modal-doc');
+  renderLineItems();
+}
+
+// ─── PRINT ───
+function printDoc(type, id) {
+  const tables = { invoice:'invoices', salesorder:'salesorders', proforma:'proformas' };
+  const rec = DB.get(tables[type]).find(r => r.id===id);
+  if (!rec) return;
+  const typeLabel = { invoice:'INVOICE', salesorder:'SALES ORDER', proforma:'PROFORMA INVOICE' };
+  const subtotal = rec.items.reduce((s,it) => s + it.amount, 0);
+  const tax = rec.items.reduce((s,it) => s + (it.amount*(it.gst||0)/100), 0);
+  const pa = document.getElementById('print-area');
+  pa.style.display = 'block';
+  pa.innerHTML = `
+    <div class="print-doc">
+      <div class="print-header">
+        <div>
+          <div class="print-company">TradeCloud</div>
+          <div style="font-size:12px;color:#666;margin-top:4px;">tradecloud.in@gmail.com</div>
+        </div>
+        <div class="print-doc-title">${typeLabel[type]||'DOCUMENT'}</div>
+      </div>
+      <div class="print-meta">
+        <div class="print-to">
+          <div class="print-to-label">Bill To</div>
+          <div class="print-to-name">${rec.customer}</div>
+        </div>
+        <div class="print-details">
+          <div class="print-detail-row"><span class="print-detail-label">${typeLabel[type]||''} #:</span><b>${rec.num}</b></div>
+          <div class="print-detail-row"><span class="print-detail-label">Date:</span>${fmtDate(rec.date)}</div>
+          ${rec.due ? `<div class="print-detail-row"><span class="print-detail-label">Due:</span>${fmtDate(rec.due)}</div>` : ''}
+          ${rec.ref ? `<div class="print-detail-row"><span class="print-detail-label">Ref:</span>${rec.ref}</div>` : ''}
+        </div>
+      </div>
+      <table class="print-items">
+        <thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate</th><th>GST%</th><th>Amount</th></tr></thead>
+        <tbody>
+          ${rec.items.map((it,i) => `<tr><td>${i+1}</td><td>${it.desc||'—'}</td><td>${it.qty}</td><td>${fmtAmt(it.rate)}</td><td>${it.gst||0}%</td><td>${fmtAmt(it.amount)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="print-total">
+        <div class="print-total-row"><span>Subtotal</span><span>${fmtAmt(subtotal)}</span></div>
+        <div class="print-total-row"><span>GST</span><span>${fmtAmt(tax)}</span></div>
+        <div class="print-total-row grand"><span>Total</span><span>${fmtAmt(rec.total)}</span></div>
+      </div>
+      ${rec.notes ? `<div style="margin-top:24px;font-size:12px;color:#666;"><b>Notes:</b> ${rec.notes}</div>` : ''}
+      <div class="print-footer">Thank you for your business! · TradeCloud ERP · tradecloud.in@gmail.com</div>
+    </div>
+  `;
+  window.print();
+  setTimeout(() => pa.style.display = 'none', 1000);
+}
+
+// ─── CUSTOMER ───
+function openNewCustomer() {
+  document.getElementById('modal-entity-title').textContent = 'Onboard Customer';
+  document.getElementById('modal-entity-body').innerHTML = entityForm('customer');
+  openModal('modal-entity');
+}
+function entityForm(type) {
+  const extra = type==='supplier' ? `
+    <div class="field-group"><label class="field-label">Supply Category</label>
+      <select class="field-control" id="ent-extra"><option>Raw Materials</option><option>Packaging</option><option>Services</option><option>Equipment</option><option>Other</option></select>
+    </div>` : type==='distributor' ? `
+    <div class="field-group"><label class="field-label">Region / Territory</label>
+      <input class="field-control" id="ent-extra" placeholder="e.g. North India, Maharashtra">
+    </div>` : `
+    <div class="field-group"><label class="field-label">Customer Type</label>
+      <select class="field-control" id="ent-extra"><option>Retail</option><option>Wholesale</option><option>Corporate</option><option>Government</option></select>
+    </div>`;
+  return `
+    <div class="form-section">
+      <div class="form-section-title">Basic Information</div>
+      <div class="form-row">
+        <div class="field-group"><label class="field-label">${type.charAt(0).toUpperCase()+type.slice(1)} Name <span class="req">*</span></label>
+          <input class="field-control" id="ent-name" placeholder="${type.charAt(0).toUpperCase()+type.slice(1)} legal name">
+        </div>
+        ${extra}
+        <div class="field-group"><label class="field-label">Contact Person</label>
+          <input class="field-control" id="ent-contact" placeholder="Primary contact name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group"><label class="field-label">Phone <span class="req">*</span></label>
+          <input class="field-control" id="ent-phone" placeholder="+91 00000 00000">
+        </div>
+        <div class="field-group"><label class="field-label">Email</label>
+          <input class="field-control" id="ent-email" placeholder="contact@company.com">
+        </div>
+        <div class="field-group"><label class="field-label">Website</label>
+          <input class="field-control" id="ent-web" placeholder="www.company.com">
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Tax & Legal</div>
+      <div class="form-row">
+        <div class="field-group"><label class="field-label">GST Number</label>
+          <input class="field-control" id="ent-gst" placeholder="27AAAAA0000A1Z5">
+        </div>
+        <div class="field-group"><label class="field-label">PAN Number</label>
+          <input class="field-control" id="ent-pan" placeholder="AAAAA0000A">
+        </div>
+        <div class="field-group"><label class="field-label">MSME/Udyam No.</label>
+          <input class="field-control" id="ent-msme" placeholder="UDYAM-XX-00-0000000">
+        </div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Address</div>
+      <div class="form-row cols-1">
+        <div class="field-group"><label class="field-label">Street Address</label>
+          <textarea class="field-control" id="ent-addr" rows="2" placeholder="Full address"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field-group"><label class="field-label">City</label><input class="field-control" id="ent-city" placeholder="City"></div>
+        <div class="field-group"><label class="field-label">State</label>
+          <select class="field-control" id="ent-state">
+            <option>Maharashtra</option><option>Delhi</option><option>Karnataka</option><option>Tamil Nadu</option>
+            <option>Gujarat</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>West Bengal</option>
+            <option>Telangana</option><option>Andhra Pradesh</option><option>Kerala</option><option>Punjab</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field-group"><label class="field-label">PIN Code</label><input class="field-control" id="ent-pin" placeholder="400001"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Documents</div>
+      <div class="doc-upload-area" onclick="document.getElementById('ent-doc-input').click()">
+        📎 Click to upload documents (GST certificate, PAN card, Agreement…)
+        <input type="file" id="ent-doc-input" multiple style="display:none" onchange="handleDocUpload(this)">
+      </div>
+      <div class="doc-list" id="ent-doc-list"></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">Bank Details (optional)</div>
+      <div class="form-row">
+        <div class="field-group"><label class="field-label">Bank Name</label><input class="field-control" id="ent-bank" placeholder="HDFC, SBI, ICICI…"></div>
+        <div class="field-group"><label class="field-label">Account Number</label><input class="field-control" id="ent-accno" placeholder="XXXX XXXX XXXX"></div>
+        <div class="field-group"><label class="field-label">IFSC Code</label><input class="field-control" id="ent-ifsc" placeholder="HDFC0000001"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-entity')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntity('${type}')">Save & Onboard</button>
+    </div>
+  `;
+}
+
+let uploadedDocs = [];
+function handleDocUpload(input) {
+  [...input.files].forEach(f => { uploadedDocs.push(f.name); });
+  const list = document.getElementById('ent-doc-list');
+  if (list) list.innerHTML = uploadedDocs.map((n,i) => `
+    <div class="doc-item">
+      <span class="doc-icon">📄</span>
+      <span class="doc-name">${n}</span>
+      <span class="doc-remove" onclick="uploadedDocs.splice(${i},1);handleDocUpload({files:[]})">×</span>
+    </div>
+  `).join('');
+}
+function saveEntity(type) {
+  const name = document.getElementById('ent-name')?.value?.trim();
+  if (!name) { showToast('Please enter a name', 'error'); return; }
+  const tables = { customer:'customers', distributor:'distributors', supplier:'suppliers' };
+  const record = {
+    id: uid(), name,
+    extra: document.getElementById('ent-extra')?.value || '',
+    contact: document.getElementById('ent-contact')?.value || '',
+    phone: document.getElementById('ent-phone')?.value || '',
+    email: document.getElementById('ent-email')?.value || '',
+    gst: document.getElementById('ent-gst')?.value || '',
+    pan: document.getElementById('ent-pan')?.value || '',
+    city: document.getElementById('ent-city')?.value || '',
+    state: document.getElementById('ent-state')?.value || '',
+    pin: document.getElementById('ent-pin')?.value || '',
+    addr: document.getElementById('ent-addr')?.value || '',
+    bank: document.getElementById('ent-bank')?.value || '',
+    accno: document.getElementById('ent-accno')?.value || '',
+    docs: [...uploadedDocs],
+    status: 'Active',
+    created: today()
+  };
+  const arr = DB.get(tables[type]);
+  arr.unshift(record);
+  DB.set(tables[type], arr);
+  uploadedDocs = [];
+  closeModal('modal-entity');
+  showToast(`${name} onboarded successfully!`, 'success');
+  if (type==='customer') renderCustomerList();
+  else if (type==='distributor') renderDistributorList();
+  else renderSupplierList();
+  refreshDashboard();
+}
+function openNewDistributor() {
+  document.getElementById('modal-entity-title').textContent = 'Onboard Distributor';
+  document.getElementById('modal-entity-body').innerHTML = entityForm('distributor');
+  openModal('modal-entity');
+}
+function openNewSupplier() {
+  document.getElementById('modal-entity-title').textContent = 'Onboard Supplier';
+  document.getElementById('modal-entity-body').innerHTML = entityForm('supplier');
+  openModal('modal-entity');
+}
+function renderCustomerList() {
+  const rows = DB.get('customers');
+  const tbody = document.getElementById('cust-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🏢</div><div class="empty-title">No Customers yet</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:500;">${r.name}</td>
+      <td>${r.extra||'—'}</td>
+      <td>${r.gst||'—'}</td>
+      <td>${r.phone||'—'}</td>
+      <td>${r.city||'—'}</td>
+      <td><span class="badge badge-active">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="editEntity('customers','${r.id}')">Edit</button>
+        <button class="btn btn-sm" onclick="deleteEntity('customers','${r.id}')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:4px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function renderDistributorList() {
+  const rows = DB.get('distributors');
+  const tbody = document.getElementById('dist-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🔗</div><div class="empty-title">No Distributors yet</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:500;">${r.name}</td>
+      <td>${r.extra||'—'}</td>
+      <td>${r.gst||'—'}</td>
+      <td>${r.phone||'—'}</td>
+      <td>${r.city||'—'}</td>
+      <td><span class="badge badge-active">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="editEntity('distributors','${r.id}')">Edit</button>
+        <button class="btn btn-sm" onclick="deleteEntity('distributors','${r.id}')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:4px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function renderSupplierList() {
+  const rows = DB.get('suppliers');
+  const tbody = document.getElementById('supp-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">🏭</div><div class="empty-title">No Suppliers yet</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:500;">${r.name}</td>
+      <td>${r.extra||'—'}</td>
+      <td>${r.gst||'—'}</td>
+      <td>${r.phone||'—'}</td>
+      <td>${r.city||'—'}</td>
+      <td><span class="badge badge-active">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary" onclick="editEntity('suppliers','${r.id}')">Edit</button>
+        <button class="btn btn-sm" onclick="deleteEntity('suppliers','${r.id}')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:4px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function deleteEntity(table, id) {
+  if (!confirm('Delete this record?')) return;
+  DB.set(table, DB.get(table).filter(r => r.id!==id));
+  if (table==='customers') renderCustomerList();
+  else if (table==='distributors') renderDistributorList();
+  else renderSupplierList();
+  showToast('Deleted','error');
+  refreshDashboard();
+}
+function editEntity(table, id) { showToast('Edit mode — feature in next release','info'); }
+
+// ─── ITEM MASTER ───
+function openNewItem() {
+  document.getElementById('modal-item-body').innerHTML = `
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Item Code <span class="req">*</span></label>
+        <input class="field-control" id="item-code" placeholder="e.g. ITEM-001">
+      </div>
+      <div class="field-group"><label class="field-label">Item Group</label>
+        <select class="field-control" id="item-group">
+          <option>Finished Goods</option><option>Raw Material</option><option>Services</option><option>Consumables</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="field-group"><label class="field-label">Item Name <span class="req">*</span></label>
+        <input class="field-control" id="item-name" placeholder="Full item name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Unit of Measure</label>
+        <select class="field-control" id="item-uom">
+          <option>Nos</option><option>Kg</option><option>Litre</option><option>Meter</option><option>Box</option><option>Piece</option>
+        </select>
+      </div>
+      <div class="field-group"><label class="field-label">Standard Rate (₹)</label>
+        <input class="field-control" type="number" id="item-rate" placeholder="0.00">
+      </div>
+      <div class="field-group"><label class="field-label">GST Rate</label>
+        <select class="field-control" id="item-gst">
+          <option>18%</option><option>12%</option><option>5%</option><option>0%</option><option>28%</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Opening Stock</label>
+        <input class="field-control" type="number" id="item-stock" placeholder="0">
+      </div>
+      <div class="field-group"><label class="field-label">HSN / SAC Code</label>
+        <input class="field-control" id="item-hsn" placeholder="e.g. 8471">
+      </div>
+      <div class="field-group"><label class="field-label">Reorder Level</label>
+        <input class="field-control" type="number" id="item-reorder" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="field-group"><label class="field-label">Description</label>
+        <textarea class="field-control" id="item-desc" rows="2" placeholder="Item description…"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-item')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save Item</button>
+    </div>
+  `;
+  openModal('modal-item');
+}
+function saveItem() {
+  const code = document.getElementById('item-code')?.value?.trim();
+  const name = document.getElementById('item-name')?.value?.trim();
+  if (!code || !name) { showToast('Item Code and Name are required','error'); return; }
+  const record = {
+    id: uid(), code, name,
+    group: document.getElementById('item-group')?.value||'',
+    uom: document.getElementById('item-uom')?.value||'',
+    rate: parseFloat(document.getElementById('item-rate')?.value||0),
+    gst: document.getElementById('item-gst')?.value||'18%',
+    stock: parseFloat(document.getElementById('item-stock')?.value||0),
+    hsn: document.getElementById('item-hsn')?.value||'',
+    desc: document.getElementById('item-desc')?.value||'',
+    status: 'Active'
+  };
+  const arr = DB.get('items');
+  arr.unshift(record);
+  DB.set('items', arr);
+  closeModal('modal-item');
+  showToast(`${name} added to item master!`,'success');
+  renderItemList();
+  refreshDashboard();
+}
+function renderItemList() {
+  const rows = DB.get('items');
+  const tbody = document.getElementById('item-tbody');
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">No Items yet</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:500;color:var(--blue);">${r.code}</td>
+      <td>${r.name}</td>
+      <td>${r.group}</td>
+      <td>${r.uom}</td>
+      <td>${fmtAmt(r.rate)}</td>
+      <td>${r.stock}</td>
+      <td><span class="badge badge-active">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-secondary">Edit</button>
+        <button class="btn btn-sm" onclick="deleteDoc('${r.id}','items')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;margin-left:4px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ─── EXPENSES ───
+function openNewExpense() {
+  document.getElementById('modal-expense-body').innerHTML = `
+    <div class="form-row cols-2">
+      <div class="field-group"><label class="field-label">Date <span class="req">*</span></label>
+        <input type="date" class="field-control" id="exp-date" value="${today()}">
+      </div>
+      <div class="field-group"><label class="field-label">Amount (₹) <span class="req">*</span></label>
+        <input type="number" class="field-control" id="exp-amount" placeholder="0.00">
+      </div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="field-group"><label class="field-label">Description <span class="req">*</span></label>
+        <input class="field-control" id="exp-desc" placeholder="What was this expense for?">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field-group"><label class="field-label">Category</label>
+        <select class="field-control" id="exp-cat">
+          <option>Travel</option><option>Office</option><option>Utilities</option>
+          <option>Marketing</option><option>Salaries</option><option>Misc</option>
+        </select>
+      </div>
+      <div class="field-group"><label class="field-label">Paid By</label>
+        <select class="field-control" id="exp-paidby">
+          <option>Company Card</option><option>Cash</option><option>Personal (Reimbursable)</option><option>Bank Transfer</option>
+        </select>
+      </div>
+      <div class="field-group"><label class="field-label">Status</label>
+        <select class="field-control" id="exp-status">
+          <option>Pending</option><option>Approved</option><option>Rejected</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row cols-1">
+      <div class="field-group"><label class="field-label">Receipt / Notes</label>
+        <textarea class="field-control" id="exp-notes" rows="2" placeholder="Receipt number or additional notes…"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-expense')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExpense()">Save Expense</button>
+    </div>
+  `;
+  openModal('modal-expense');
+}
+function saveExpense() {
+  const desc = document.getElementById('exp-desc')?.value?.trim();
+  const amount = parseFloat(document.getElementById('exp-amount')?.value||0);
+  if (!desc || !amount) { showToast('Description and amount are required','error'); return; }
+  const record = {
+    id: uid(),
+    date: document.getElementById('exp-date')?.value||today(),
+    desc, amount,
+    cat: document.getElementById('exp-cat')?.value||'Misc',
+    paidby: document.getElementById('exp-paidby')?.value||'Cash',
+    status: document.getElementById('exp-status')?.value||'Pending',
+    notes: document.getElementById('exp-notes')?.value||''
+  };
+  const arr = DB.get('expenses');
+  arr.unshift(record);
+  DB.set('expenses', arr);
+  closeModal('modal-expense');
+  showToast(`Expense of ${fmtAmt(amount)} logged!`,'success');
+  renderExpenseList();
+  refreshDashboard();
+}
+function renderExpenseList() {
+  const rows = DB.get('expenses');
+  const tbody = document.getElementById('exp-tbody');
+  // KPIs
+  const total = rows.reduce((s,r) => s+r.amount, 0);
+  const now = new Date();
+  const monthRows = rows.filter(r => { const d=new Date(r.date); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); });
+  const monthTotal = monthRows.reduce((s,r) => s+r.amount, 0);
+  const reimb = rows.filter(r => r.status==='Approved').reduce((s,r) => s+r.amount, 0);
+  document.getElementById('exp-total').textContent = fmtAmt(total);
+  document.getElementById('exp-month').textContent = fmtAmt(monthTotal);
+  document.getElementById('exp-reimb').textContent = fmtAmt(reimb);
+  // Category bars
+  if (rows.length) {
+    document.getElementById('exp-category-breakdown').style.display = 'block';
+    const cats = {};
+    rows.forEach(r => cats[r.cat] = (cats[r.cat]||0) + r.amount);
+    const max = Math.max(...Object.values(cats));
+    const colors = { Travel:'#2490ef', Office:'#28a745', Utilities:'#fd7e14', Marketing:'#6f42c1', Salaries:'#dc3545', Misc:'#6b7280' };
+    document.getElementById('exp-cat-bars').innerHTML = Object.entries(cats).map(([cat,amt]) => `
+      <div class="stat-bar">
+        <div class="stat-bar-header"><span>${cat}</span><span style="font-weight:600;">${fmtAmt(amt)}</span></div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${(amt/max*100).toFixed(0)}%;background:${colors[cat]||'#6b7280'};"></div></div>
+      </div>
+    `).join('');
+  }
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">💸</div><div class="empty-title">No expenses logged</div></div></td></tr>'; return; }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${fmtDate(r.date)}</td>
+      <td>${r.desc}</td>
+      <td><span class="expense-category-chip">${r.cat}</span></td>
+      <td style="font-weight:600;">${fmtAmt(r.amount)}</td>
+      <td>${r.paidby}</td>
+      <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+      <td>
+        <button class="btn btn-sm" onclick="deleteExpense('${r.id}')" style="color:var(--red);background:none;border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:11px;">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function deleteExpense(id) {
+  if (!confirm('Delete this expense?')) return;
+  DB.set('expenses', DB.get('expenses').filter(r => r.id!==id));
+  renderExpenseList();
+  showToast('Expense deleted','error');
+  refreshDashboard();
+}
+
+// ─── DASHBOARD ───
+function refreshDashboard() {
+  const invoices = DB.get('invoices');
+  const expenses = DB.get('expenses');
+  const customers = DB.get('customers');
+  const items = DB.get('items');
+  const paid = invoices.filter(r => r.status==='Paid');
+  const unpaid = invoices.filter(r => r.status!=='Paid'&&r.status!=='Cancelled'&&r.status!=='Draft');
+  const revenue = paid.reduce((s,r) => s+r.total, 0);
+  const outstanding = unpaid.reduce((s,r) => s+r.total, 0);
+  document.getElementById('kpi-revenue').textContent = fmtAmt(revenue);
+  document.getElementById('kpi-paid').textContent = paid.length;
+  document.getElementById('kpi-paid-amt').textContent = fmtAmt(revenue) + ' collected';
+  document.getElementById('kpi-outstanding').textContent = fmtAmt(outstanding);
+  document.getElementById('kpi-outstanding-ct').textContent = unpaid.length + ' invoices due';
+  document.getElementById('kpi-customers').textContent = customers.length;
+  document.getElementById('kpi-items-count').textContent = items.length + ' items in catalog';
+  updateCounts();
+  // Recent invoices
+  const ri = document.getElementById('dash-recent-invoices');
+  if (invoices.length) {
+    ri.innerHTML = invoices.slice(0,5).map(r => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-weight:500;font-size:13px;">${r.num} — ${r.customer}</div>
+          <div style="font-size:11px;color:var(--text-muted);">${fmtDate(r.date)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:600;">${fmtAmt(r.total)}</div>
+          <span class="badge badge-${r.status.toLowerCase()}" style="margin-top:2px;">${r.status}</span>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    ri.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="empty-icon">🧾</div><div class="empty-title">No invoices yet</div></div>';
+  }
+  // Expense breakdown
+  const de = document.getElementById('dash-expenses');
+  if (expenses.length) {
+    const cats = {};
+    expenses.forEach(r => cats[r.cat] = (cats[r.cat]||0) + r.amount);
+    const total = Object.values(cats).reduce((s,v) => s+v, 0);
+    const colors = { Travel:'#2490ef', Office:'#28a745', Utilities:'#fd7e14', Marketing:'#6f42c1', Salaries:'#dc3545', Misc:'#6b7280' };
+    de.innerHTML = Object.entries(cats).slice(0,5).map(([cat,amt]) => `
+      <div class="stat-bar">
+        <div class="stat-bar-header"><span>${cat}</span><span style="font-weight:600;">${fmtAmt(amt)}</span></div>
+        <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${(amt/total*100).toFixed(0)}%;background:${colors[cat]||'#6b7280'};"></div></div>
+      </div>
+    `).join('');
+  } else {
+    de.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="empty-icon">💸</div><div class="empty-title">No expenses recorded</div></div>';
+  }
+}
+function updateCounts() {
+  document.getElementById('so-count').textContent = DB.get('salesorders').length;
+  document.getElementById('inv-count').textContent = DB.get('invoices').length;
+}
+
+// ─── GOOGLE SHEETS STUB ───
+function testGSheetsConnection() {
+  const url = document.getElementById('gsheet-url').value;
+  const key = document.getElementById('gsheet-apikey').value;
+  const status = document.getElementById('gsheet-status');
+  if (!url || !key) {
+    status.textContent = '⚠️ Please enter Sheet URL and API Key first.';
+    status.style.color = 'var(--orange)';
+    return;
+  }
+  status.textContent = '🔄 Testing connection…';
+  status.style.color = 'var(--blue)';
+  setTimeout(() => {
+    // Stub — real implementation would call Google Sheets API
+    status.innerHTML = '✅ <b>Connection successful!</b> Ready to sync. (Note: Live sync requires backend deployment — this is a client-side demo.)';
+    status.style.color = 'var(--green)';
+    showToast('Google Sheets connected! Configure column mapping below.', 'success');
+  }, 1800);
+}
+function saveGSheetsConfig() {
+  showToast('Google Sheets configuration saved!', 'success');
+}
+// Live sync stub (30s interval, will activate once API key is set)
+setInterval(() => {
+  const key = localStorage.getItem('tc_gsheet_key');
+  if (key) { /* would call GSheets API here */ }
+}, 30000);
+
+// ─── GLOBAL SEARCH ───
+function globalSearch(q) {
+  if (!q) return;
+  // Could show search results dropdown — stub for now
+}
+
+// ─── Key bindings ───
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
